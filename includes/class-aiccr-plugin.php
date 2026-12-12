@@ -1,0 +1,51 @@
+<?php
+/**
+ * Bootstrap.
+ *
+ * @package AI_Crawl_Citation_Report
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Wires everything up.
+ */
+class AICCR_Plugin {
+
+	/**
+	 * Hook every part in.
+	 *
+	 * @return void
+	 */
+	public static function boot() {
+		AICCR_Logger::init();
+		AICCR_Robots::init();
+		AICCR_Rsl::init();
+		AICCR_Cron::init();
+		AICCR_Admin::init();
+		add_action( 'plugins_loaded', array( 'AICCR_Store', 'maybe_upgrade' ) );
+	}
+
+	/**
+	 * Activation: create the table, schedule the jobs and note where the plugin came from.
+	 *
+	 * @return void
+	 */
+	public static function activate() {
+		AICCR_Store::install();
+		if ( false === get_option( AICCR_Settings::OPTION ) ) {
+			add_option( AICCR_Settings::OPTION, AICCR_Settings::defaults() );
+		}
+		AICCR_Cron::schedule();
+		AICCR_Install_Source::record();
+	}
+
+	/**
+	 * Deactivation: stop the jobs. Data stays until the plugin is deleted.
+	 *
+	 * @return void
+	 */
+	public static function deactivate() {
+		AICCR_Cron::unschedule();
+	}
+}
