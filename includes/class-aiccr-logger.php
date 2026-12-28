@@ -67,7 +67,8 @@ class AICCR_Logger {
 	 * The wp_redirect filter. WordPress logs a visit on `wp`, before its own redirects (/page to /page/, the
 	 * canonical host) run; the browser sends the same Referer to the target, which logs the visit again. So a
 	 * referral redirected within the site is dropped here when its target still shows the AI engine. A redirect
-	 * off the site, or one that loses the utm_source a visit was matched on, keeps it.
+	 * off the site, to a file, wp-admin or the login screen, or one that loses the utm_source a visit was matched
+	 * on, keeps it.
 	 *
 	 * @param string|false $location Redirect target.
 	 * @return string|false Unchanged.
@@ -80,6 +81,16 @@ class AICCR_Logger {
 		$host = wp_parse_url( $location, PHP_URL_HOST );
 		if ( is_string( $host ) && strtolower( $host ) !== strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ) {
 			return $location;
+		}
+
+		// Files (an attachment page sent to its PDF), wp-admin and the login screen don't run WordPress's front end,
+		// so a visit sent there is never logged again: keep it.
+		$path = (string) wp_parse_url( $location, PHP_URL_PATH );
+		foreach ( array( wp_get_upload_dir()['baseurl'] . '/', content_url( '/' ), includes_url(), admin_url(), site_url( 'wp-login.php' ) ) as $skip ) {
+			$skip_path = (string) wp_parse_url( $skip, PHP_URL_PATH );
+			if ( '' !== $skip_path && 0 === strpos( $path, $skip_path ) ) {
+				return $location;
+			}
 		}
 
 		$query = wp_parse_url( $location, PHP_URL_QUERY );

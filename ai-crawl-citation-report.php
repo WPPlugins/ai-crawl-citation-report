@@ -3,7 +3,7 @@
  * Plugin Name:       AI Crawl & Citation Report
  * Plugin URI:        https://aicrawlreport.com/?utm_source=plugin&utm_medium=wp-admin&utm_campaign=plugin-uri
  * Description:       Logs AI bot crawls and visits referred by AI engines on your own site, and shows which bots crawl you versus which engines send people back.
- * Version:           1.0.3
+ * Version:           1.1.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Matt Pritchett
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AICCR_VERSION', '1.0.3' );
+define( 'AICCR_VERSION', '1.1.0' );
 define( 'AICCR_FILE', __FILE__ );
 define( 'AICCR_DIR', plugin_dir_path( __FILE__ ) );
 

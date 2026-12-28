@@ -21,9 +21,10 @@ class AICCR_Suggestions {
 	 * @param string $engine     Engine display name, '' when the operator runs none.
 	 * @param string $search_bot The operator's AI search crawler name, '' if none.
 	 * @param string $operator   Operator display name.
+	 * @param string $opt_out    The operator's robots.txt-only training token (like Applebot-Extended), '' if none.
 	 * @return array{verdict:string,text:string} verdict is allow, block or choice; text explains it without repeating the verdict.
 	 */
-	public static function for_bot( array $bot, array $counts, $visits, $engine, $search_bot, $operator ) {
+	public static function for_bot( array $bot, array $counts, $visits, $engine, $search_bot, $operator, $opt_out = '' ) {
 		$visits = (int) $visits;
 		$total  = (int) $counts['verified'] + (int) $counts['claimed'] + (int) $counts['pending'];
 
@@ -37,8 +38,13 @@ class AICCR_Suggestions {
 
 		if ( 'user' === $bot['purpose'] ) {
 			$who = '' !== $engine ? $engine : $operator;
-			/* translators: %s: engine or operator name. */
-			$text = sprintf( __( 'It only fetches a page when someone asks %s about it, so blocking it takes you out of those answers.', 'ai-crawl-citation-report' ), $who );
+			if ( ! empty( $bot['ignores_robots'] ) ) {
+				/* translators: 1: engine or operator name, 2: operator name. */
+				$text = sprintf( __( 'It only fetches a page when someone asks %1$s to, and %2$s says it generally ignores robots.txt, so a rule there wouldn\'t stop it.', 'ai-crawl-citation-report' ), $who, $operator );
+			} else {
+				/* translators: %s: engine or operator name. */
+				$text = sprintf( __( 'It only fetches a page when someone asks %s about it, so blocking it takes you out of those answers.', 'ai-crawl-citation-report' ), $who );
+			}
 			return array(
 				'verdict' => 'allow',
 				'text'    => $text . self::visits_sentence( $visits, $engine ) . self::impostor_sentence( $bot, $counts, $total ),
@@ -46,7 +52,10 @@ class AICCR_Suggestions {
 		}
 
 		if ( 'search' === $bot['purpose'] ) {
-			if ( '' === $engine ) {
+			if ( '' === $engine && '' !== $opt_out ) {
+				/* translators: 1: operator name, 2: robots.txt training token. */
+				$text = sprintf( __( "It feeds %1\$s's search and assistant answers but doesn't send visits this plugin can see. Blocking it takes you out of those answers; to keep your pages out of %1\$s's AI training only, block %2\$s instead.", 'ai-crawl-citation-report' ), $operator, $opt_out );
+			} elseif ( '' === $engine ) {
 				/* translators: %s: operator name. */
 				$text = sprintf( __( "It feeds %s's assistant answers but doesn't send visits this plugin can see. Block it only if you'd rather stay out of them.", 'ai-crawl-citation-report' ), $operator );
 			} elseif ( $visits > 0 ) {

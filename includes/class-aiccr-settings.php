@@ -79,7 +79,7 @@ class AICCR_Settings {
 		if ( isset( $input['robots_block'] ) && is_array( $input['robots_block'] ) ) {
 			foreach ( $input['robots_block'] as $key ) {
 				$key = (string) $key;
-				if ( isset( $bots[ $key ] ) ) {
+				if ( isset( $bots[ $key ] ) && empty( $bots[ $key ]['ignores_robots'] ) ) {
 					$block[] = $key;
 				}
 			}

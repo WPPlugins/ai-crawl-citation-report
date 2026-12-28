@@ -231,6 +231,24 @@ class AICCR_Store {
 	}
 
 	/**
+	 * The wpmu_drop_tables filter: a deleted subsite's hits table goes with it. WordPress drops only the tables
+	 * it knows, and uninstall later loops over the sites that still exist, so without this the table would stay.
+	 *
+	 * @param string[] $tables  Tables WordPress will drop.
+	 * @param int      $site_id The site being deleted.
+	 * @return string[]
+	 */
+	public static function drop_with_site( $tables, $site_id ) {
+		global $wpdb;
+		$tables = (array) $tables;
+		$table  = $wpdb->get_blog_prefix( (int) $site_id ) . 'aiccr_hits';
+		if ( ! in_array( $table, $tables, true ) ) {
+			$tables[] = $table;
+		}
+		return $tables;
+	}
+
+	/**
 	 * Drop the table (uninstall only).
 	 *
 	 * @return void

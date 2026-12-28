@@ -214,15 +214,19 @@ $aiccr_suggest  = array_diff( AICCR_Report::suggested_blocks( $report ), $settin
 							<span class="aiccr-why"><?php echo esc_html( $aiccr_bot['suggestion']['text'] ); ?></span>
 						</td>
 						<td class="aiccr-block-col">
-							<label class="aiccr-toggle">
-								<input type="checkbox" name="robots_block[]" value="<?php echo esc_attr( $aiccr_bot['key'] ); ?>" <?php checked( $aiccr_bot['blocked'] ); ?> />
-								<span class="screen-reader-text">
-									<?php
-									/* translators: %s: bot name. */
-									echo esc_html( sprintf( __( 'Block %s in robots.txt', 'ai-crawl-citation-report' ), $aiccr_bot['name'] ) );
-									?>
-								</span>
-							</label>
+							<?php if ( ! $aiccr_bot['robots_rule'] ) : ?>
+								<span class="aiccr-meta"><?php esc_html_e( 'ignores robots.txt', 'ai-crawl-citation-report' ); ?></span>
+							<?php else : ?>
+								<label class="aiccr-toggle">
+									<input type="checkbox" name="robots_block[]" value="<?php echo esc_attr( $aiccr_bot['key'] ); ?>" <?php checked( $aiccr_bot['blocked'] ); ?> />
+									<span class="screen-reader-text">
+										<?php
+										/* translators: %s: bot name. */
+										echo esc_html( sprintf( __( 'Block %s in robots.txt', 'ai-crawl-citation-report' ), $aiccr_bot['name'] ) );
+										?>
+									</span>
+								</label>
+							<?php endif; ?>
 						</td>
 					</tr>
 				<?php endforeach; ?>
@@ -320,7 +324,7 @@ $aiccr_suggest  = array_diff( AICCR_Report::suggested_blocks( $report ), $settin
 							esc_html_e( 'Published IP ranges haven\'t been fetched yet; that happens shortly.', 'ai-crawl-citation-report' );
 							echo ' ';
 						}
-						esc_html_e( 'When on, once a day the plugin downloads the IP lists that OpenAI, Anthropic, Perplexity, Amazon, Common Crawl, Mistral and DuckDuckGo publish for their bots, and looks up Amazonbot and CCBot addresses in DNS. Those are the only outbound requests it makes; nothing about your site or visitors is sent anywhere.', 'ai-crawl-citation-report' );
+						esc_html_e( 'When on, once a day the plugin downloads the IP lists that OpenAI, Anthropic, Perplexity, Google, Apple, Amazon, Common Crawl, Mistral and DuckDuckGo publish for their bots, and looks up Applebot, Amazonbot and CCBot addresses in DNS. Those are the only outbound requests it makes; nothing about your site or visitors is sent anywhere.', 'ai-crawl-citation-report' );
 						?>
 					</p>
 				</td>

@@ -24,6 +24,7 @@ class AICCR_Plugin {
 		AICCR_Cron::init();
 		AICCR_Admin::init();
 		add_action( 'plugins_loaded', array( 'AICCR_Store', 'maybe_upgrade' ) );
+		add_filter( 'wpmu_drop_tables', array( 'AICCR_Store', 'drop_with_site' ), 10, 2 );
 	}
 
 	/**

@@ -17,6 +17,9 @@ defined( 'ABSPATH' ) || exit;
  * - verify:      how to check a hit really came from the operator: array( 'ranges' => URL ) for published IP-range JSON (or a page embedding it),
  *                array( 'rdns' => array( suffixes ) ) for forward-confirmed reverse DNS, or empty when the operator publishes nothing.
  * - robots_only: true for robots.txt control tokens that never appear in a user agent (Google-Extended, Applebot-Extended).
+ * - ignores_robots: true when the operator says the bot generally ignores robots.txt (Google's user-triggered fetchers),
+ *                so the report offers no robots.txt rule for it.
+ * - aliases:     older user-agent tokens logged as this bot (Google-NotebookLM for Google-GeminiNotebook).
  */
 class AICCR_Bots {
 
@@ -114,59 +117,81 @@ class AICCR_Bots {
 	 */
 	public static function all() {
 		$bots = array(
-			'GPTBot'               => array(
+			'GPTBot'                => array(
 				'operator' => 'openai',
 				'purpose'  => 'training',
 				'verify'   => array( 'ranges' => 'https://openai.com/gptbot.json' ),
 			),
-			'OAI-SearchBot'        => array(
+			'OAI-SearchBot'         => array(
 				'operator' => 'openai',
 				'purpose'  => 'search',
 				'verify'   => array( 'ranges' => 'https://openai.com/searchbot.json' ),
 			),
-			'ChatGPT-User'         => array(
+			'ChatGPT-User'          => array(
 				'operator' => 'openai',
 				'purpose'  => 'user',
 				'verify'   => array( 'ranges' => 'https://openai.com/chatgpt-user.json' ),
 			),
-			'ClaudeBot'            => array(
+			'ClaudeBot'             => array(
 				'operator' => 'anthropic',
 				'purpose'  => 'training',
 				'verify'   => array( 'ranges' => 'https://claude.com/crawling/bots.json' ),
 			),
-			'Claude-SearchBot'     => array(
+			'Claude-SearchBot'      => array(
 				'operator' => 'anthropic',
 				'purpose'  => 'search',
 				'verify'   => array( 'ranges' => 'https://claude.com/crawling/bots.json' ),
 			),
-			'Claude-User'          => array(
+			'Claude-User'           => array(
 				'operator' => 'anthropic',
 				'purpose'  => 'user',
 				'verify'   => array( 'ranges' => 'https://claude.com/crawling/bots.json' ),
 			),
-			'PerplexityBot'        => array(
+			'PerplexityBot'         => array(
 				'operator' => 'perplexity',
 				'purpose'  => 'search',
 				'verify'   => array( 'ranges' => 'https://www.perplexity.com/perplexitybot.json' ),
 			),
-			'Perplexity-User'      => array(
+			'Perplexity-User'       => array(
 				'operator' => 'perplexity',
 				'purpose'  => 'user',
 				'verify'   => array( 'ranges' => 'https://www.perplexity.com/perplexity-user.json' ),
 			),
-			'Google-Extended'      => array(
+			'Google-Agent'          => array(
+				'operator'       => 'google',
+				'purpose'        => 'user',
+				'verify'         => array( 'ranges' => 'https://developers.google.com/static/crawling/ipranges/user-triggered-agents.json' ),
+				'ignores_robots' => true,
+			),
+			// Only the Google-owned list: user-triggered-fetchers.json is for fetchers Google Cloud customers run.
+			'Google-GeminiNotebook' => array(
+				'operator'       => 'google',
+				'purpose'        => 'user',
+				'verify'         => array( 'ranges' => 'https://developers.google.com/static/crawling/ipranges/user-triggered-fetchers-google.json' ),
+				'ignores_robots' => true,
+				'aliases'        => array( 'Google-NotebookLM' ),
+			),
+			'Google-Extended'       => array(
 				'operator'    => 'google',
 				'purpose'     => 'training',
 				'verify'      => array(),
 				'robots_only' => true,
 			),
-			'Applebot-Extended'    => array(
+			'Applebot'              => array(
+				'operator' => 'apple',
+				'purpose'  => 'search',
+				'verify'   => array(
+					'ranges' => 'https://search.developer.apple.com/applebot.json',
+					'rdns'   => array( '.applebot.apple.com' ),
+				),
+			),
+			'Applebot-Extended'     => array(
 				'operator'    => 'apple',
 				'purpose'     => 'training',
 				'verify'      => array(),
 				'robots_only' => true,
 			),
-			'Amazonbot'            => array(
+			'Amazonbot'             => array(
 				'operator' => 'amazon',
 				'purpose'  => 'training',
 				'verify'   => array(
@@ -174,37 +199,37 @@ class AICCR_Bots {
 					'rdns'   => array( '.crawl.amazonbot.amazon' ),
 				),
 			),
-			'Amzn-SearchBot'       => array(
+			'Amzn-SearchBot'        => array(
 				'operator' => 'amazon',
 				'purpose'  => 'search',
 				'verify'   => array( 'ranges' => 'https://developer.amazon.com/amazonbot/searchbot-ip-addresses/' ),
 			),
-			'Amzn-User'            => array(
+			'Amzn-User'             => array(
 				'operator' => 'amazon',
 				'purpose'  => 'user',
 				'verify'   => array( 'ranges' => 'https://developer.amazon.com/amazonbot/live-ip-addresses/' ),
 			),
-			'Meta-WebIndexer'      => array(
+			'Meta-WebIndexer'       => array(
 				'operator' => 'meta',
 				'purpose'  => 'search',
 				'verify'   => array(),
 			),
-			'Meta-ExternalAgent'   => array(
+			'Meta-ExternalAgent'    => array(
 				'operator' => 'meta',
 				'purpose'  => 'training',
 				'verify'   => array(),
 			),
-			'Meta-ExternalFetcher' => array(
+			'Meta-ExternalFetcher'  => array(
 				'operator' => 'meta',
 				'purpose'  => 'user',
 				'verify'   => array(),
 			),
-			'Bytespider'           => array(
+			'Bytespider'            => array(
 				'operator' => 'bytedance',
 				'purpose'  => 'training',
 				'verify'   => array(),
 			),
-			'CCBot'                => array(
+			'CCBot'                 => array(
 				'operator' => 'commoncrawl',
 				'purpose'  => 'training',
 				'verify'   => array(
@@ -212,47 +237,47 @@ class AICCR_Bots {
 					'rdns'   => array( '.crawl.commoncrawl.org' ),
 				),
 			),
-			'MistralAI-User'       => array(
+			'MistralAI-User'        => array(
 				'operator' => 'mistral',
 				'purpose'  => 'user',
 				'verify'   => array( 'ranges' => 'https://mistral.ai/mistralai-user-ips.json' ),
 			),
-			'MistralAI-Index'      => array(
+			'MistralAI-Index'       => array(
 				'operator' => 'mistral',
 				'purpose'  => 'search',
 				'verify'   => array( 'ranges' => 'https://mistral.ai/mistralai-index-ips.json' ),
 			),
-			'MistralAI-Training'   => array(
+			'MistralAI-Training'    => array(
 				'operator' => 'mistral',
 				'purpose'  => 'training',
 				'verify'   => array(),
 			),
-			'DuckAssistBot'        => array(
+			'DuckAssistBot'         => array(
 				'operator' => 'duckduckgo',
 				'purpose'  => 'user',
 				'verify'   => array( 'ranges' => 'https://duckduckgo.com/duckassistbot.json' ),
 			),
-			'cohere-ai'            => array(
+			'cohere-ai'             => array(
 				'operator' => 'cohere',
 				'purpose'  => 'training',
 				'verify'   => array(),
 			),
-			'Diffbot'              => array(
+			'Diffbot'               => array(
 				'operator' => 'diffbot',
 				'purpose'  => 'training',
 				'verify'   => array(),
 			),
-			'YouBot'               => array(
+			'YouBot'                => array(
 				'operator' => 'you',
 				'purpose'  => 'search',
 				'verify'   => array(),
 			),
-			'AI2Bot'               => array(
+			'AI2Bot'                => array(
 				'operator' => 'ai2',
 				'purpose'  => 'training',
 				'verify'   => array(),
 			),
-			'Timpibot'             => array(
+			'Timpibot'              => array(
 				'operator' => 'timpi',
 				'purpose'  => 'training',
 				'verify'   => array(),
@@ -262,9 +287,11 @@ class AICCR_Bots {
 		foreach ( $bots as $key => $bot ) {
 			$bots[ $key ] = array_merge(
 				array(
-					'name'        => $key,
-					'verify'      => array(),
-					'robots_only' => false,
+					'name'           => $key,
+					'verify'         => array(),
+					'robots_only'    => false,
+					'ignores_robots' => false,
+					'aliases'        => array(),
 				),
 				$bot
 			);
@@ -296,9 +323,11 @@ class AICCR_Bots {
 				continue;
 			}
 			// Longest token wins so "Claude-SearchBot" never counts as a shorter token that happens to match.
-			if ( strlen( $key ) > $best_len && false !== stripos( $user_agent, $key ) ) {
-				$best     = $key;
-				$best_len = strlen( $key );
+			foreach ( array_merge( array( $key ), (array) $bot['aliases'] ) as $token ) {
+				if ( strlen( $token ) > $best_len && false !== stripos( $user_agent, $token ) ) {
+					$best     = $key;
+					$best_len = strlen( $token );
+				}
 			}
 		}
 

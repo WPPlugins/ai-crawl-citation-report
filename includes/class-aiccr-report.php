@@ -41,24 +41,28 @@ class AICCR_Report {
 	 * @return array
 	 */
 	public static function assemble( array $crawls, array $referrals, array $crawled, array $cited, array $settings ) {
-		$bots   = AICCR_Bots::all();
-		$empty  = array(
+		$bots    = AICCR_Bots::all();
+		$empty   = array(
 			'verified' => 0,
 			'claimed'  => 0,
 			'pending'  => 0,
 		);
-		$rows   = array();
-		$totals = array(
+		$rows    = array();
+		$totals  = array(
 			'crawls'    => 0,
 			'verified'  => 0,
 			'claimed'   => 0,
 			'pending'   => 0,
 			'referrals' => array_sum( $referrals ),
 		);
-		$search = array();
+		$search  = array();
+		$opt_out = array();
 		foreach ( $bots as $key => $bot ) {
 			if ( 'search' === $bot['purpose'] && ! isset( $search[ $bot['operator'] ] ) ) {
 				$search[ $bot['operator'] ] = $key;
+			}
+			if ( $bot['robots_only'] && ! isset( $opt_out[ $bot['operator'] ] ) ) {
+				$opt_out[ $bot['operator'] ] = $key;
 			}
 		}
 
@@ -76,6 +80,7 @@ class AICCR_Report {
 				'operator'    => $operator['name'],
 				'purpose'     => $bot['purpose'],
 				'robots_only' => (bool) $bot['robots_only'],
+				'robots_rule' => empty( $bot['ignores_robots'] ),
 				'verifiable'  => ! empty( $bot['verify'] ),
 				'counts'      => $counts,
 				'total'       => $total,
@@ -90,7 +95,8 @@ class AICCR_Report {
 					$visits,
 					$engine_n,
 					isset( $search[ $bot['operator'] ] ) ? $search[ $bot['operator'] ] : '',
-					$operator['name']
+					$operator['name'],
+					isset( $opt_out[ $bot['operator'] ] ) ? $opt_out[ $bot['operator'] ] : ''
 				),
 			);
 

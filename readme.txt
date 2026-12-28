@@ -1,28 +1,34 @@
 === AI Crawl & Citation Report ===
 Contributors: mrpritchett
-Tags: ai crawlers, ai bots, gptbot, robots.txt, ai traffic
+Tags: ai crawler, ai bots, gptbot, claudebot, ai traffic
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A free plugin that shows which AI crawlers visit your site and tracks ChatGPT and Perplexity traffic: the visits AI answers send you.
+No account needed. See which AI crawlers visit your site, verified by IP, side by side with the ChatGPT and Perplexity traffic AI answers send you.
 
 == Description ==
+
+**Looking for the best WordPress plugin to track AI crawler visits?** AI Crawl & Citation Report is free and GPL-licensed, with no account. It shows each AI bot's crawls next to the visits its AI engine sends you, under Tools → AI Crawl Report. Bot verification against the IP lists AI companies publish is optional: turn it on when you want it.
+
+**Can it tell if ChatGPT or Perplexity cite my site?** It shows the visits they send: people who click through from 12 AI engines, by referrer or `utm_source`. It can't see an answer that names you without a click.
+
+No account, no sign-up and no data sent out: the AI crawler report runs inside your WordPress. It puts AI crawls and AI referrals side by side, and once you turn on bot verification it checks each crawler against the IP ranges its operator publishes, so fakes show as "claimed".
 
 AI companies crawl your site to train models, to build AI search indexes, and to fetch pages live when someone asks a chatbot a question. Only some of that sends anyone back. This plugin shows you the trade on one screen.
 
 = What the AI crawler report shows =
 
-* **AI bot crawls.** Logs crawl requests from GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Amazonbot, Amzn-SearchBot, Amzn-User, Meta-WebIndexer, Meta-ExternalAgent, Meta-ExternalFetcher, Bytespider, CCBot, MistralAI-User, MistralAI-Index, MistralAI-Training, DuckAssistBot, cohere-ai, Diffbot, YouBot, AI2Bot and Timpibot.
-* **Verified or claimed.** Anyone can put "GPTBot" in a user agent. Once you turn on bot verification (off until you do), hits are checked against the IP ranges OpenAI, Anthropic, Perplexity, Amazon, Common Crawl, Mistral and DuckDuckGo publish. Forward-confirmed reverse DNS is a fallback for Amazonbot and CCBot. Hits that can't be traced to the operator (including every bot whose operator publishes no way to check) are marked "claimed".
+* **AI bot crawls.** Logs crawl requests from GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Google-Agent, Google-GeminiNotebook (and the older Google-NotebookLM name), Applebot, Amazonbot, Amzn-SearchBot, Amzn-User, Meta-WebIndexer, Meta-ExternalAgent, Meta-ExternalFetcher, Bytespider, CCBot, MistralAI-User, MistralAI-Index, MistralAI-Training, DuckAssistBot, cohere-ai, Diffbot, YouBot, AI2Bot and Timpibot.
+* **Verified or claimed.** Anyone can put "GPTBot" in a user agent. Once you turn on bot verification (off until you do), hits are checked against the IP ranges OpenAI, Anthropic, Perplexity, Google, Apple, Amazon, Common Crawl, Mistral and DuckDuckGo publish. Forward-confirmed reverse DNS is a fallback for Applebot, Amazonbot and CCBot. Hits that can't be traced to the operator (including every bot whose operator publishes no way to check) are marked "claimed".
 * **AI referrals.** Logs people who arrive from ChatGPT, Perplexity, Gemini, Copilot, Claude, Le Chat, Meta AI, DeepSeek, Grok, Duck.ai, You.com and Phind, by referrer or `utm_source` (for example `utm_source=chatgpt.com`).
 * **Crawl to referral, per bot.** Two separate counts side by side, for example "ClaudeBot: 6 crawl requests; Claude: 1 referred visit." Visits are counted per engine, not credited to one bot or one crawl.
 * **Top pages by crawl requests vs. top pages by referred visits.** What AI reads most next to what people actually click through to.
 * **Plain-English suggestions.** Allow, consider blocking, or your call, with the reason for each bot.
-* **Optional robots.txt rules.** Tick the bots to disallow, or block every suggested bot with one click. Off by default.
+* **Optional robots.txt rules.** Tick the bots to disallow, or block every suggested bot with one click. Off by default. Google says Google-Agent and Google-GeminiNotebook generally ignore robots.txt, so the report offers no rule for them.
 * **Optional RSL license.** Publish your AI terms at `/license.xml` using the Really Simple Licensing standard and point to it from robots.txt. Off by default.
 * **Google-Extended and Applebot-Extended** are robots.txt switches rather than crawlers, so they never appear in the log, but you can still block them here.
 
@@ -46,9 +52,11 @@ Each download is a plain GET request with the user agent `AI-Crawl-Report/<versi
 * **Common Crawl** (CCBot): `https://index.commoncrawl.org/ccbot.json`. [Terms of use](https://commoncrawl.org/terms-of-use), [privacy policy](https://commoncrawl.org/privacy-policy).
 * **Mistral AI** (MistralAI-User, MistralAI-Index): `https://mistral.ai/mistralai-user-ips.json`, `https://mistral.ai/mistralai-index-ips.json`. [Terms of service](https://mistral.ai/terms/), [privacy policy](https://mistral.ai/terms/#privacy-policy).
 * **DuckDuckGo** (DuckAssistBot): `https://duckduckgo.com/duckassistbot.json`. [Terms of service](https://duckduckgo.com/terms), [privacy policy](https://duckduckgo.com/privacy).
+* **Google** (Google-Agent, Google-GeminiNotebook): `https://developers.google.com/static/crawling/ipranges/user-triggered-agents.json`, `https://developers.google.com/static/crawling/ipranges/user-triggered-fetchers-google.json`. [Terms of service](https://policies.google.com/terms), [privacy policy](https://policies.google.com/privacy).
+* **Apple** (Applebot): `https://search.developer.apple.com/applebot.json`. [Terms of use](https://www.apple.com/legal/internet-services/terms/site.html), [privacy policy](https://www.apple.com/legal/privacy/).
 * **Amazon** (Amazonbot, Amzn-SearchBot, Amzn-User): `https://developer.amazon.com/amazonbot/ip-addresses/`, `https://developer.amazon.com/amazonbot/searchbot-ip-addresses/`, `https://developer.amazon.com/amazonbot/live-ip-addresses/`. Amazon publishes these lists only as web pages, so the plugin reads the IP list on each page and ignores the rest. [Conditions of use](https://www.amazon.com/gp/help/customer/display.html?nodeId=508088), [privacy notice](https://www.amazon.com/gp/help/customer/display.html?nodeId=468496).
 
-With verification on, the plugin also looks up Amazonbot and CCBot IP addresses (reverse, then forward DNS) through your server's own DNS resolver, as their operators recommend.
+With verification on, the plugin also looks up Applebot, Amazonbot and CCBot IP addresses (reverse, then forward DNS) through your server's own DNS resolver, as their operators recommend.
 
 These are the only outbound requests the plugin makes.
 
@@ -113,6 +121,10 @@ Not yet. A paid tier with specific recommendations for your site and a weekly em
 
 == Changelog ==
 
+= 1.1.0 =
+* Logs Google-Agent and Google-GeminiNotebook (and its older name, Google-NotebookLM), verified against Google's published lists for its own user-triggered fetchers. Google says they generally ignore robots.txt, so the report offers no rule for them.
+* Logs Applebot, verified against Apple's published list with reverse DNS as a fallback. Its suggestion points to Applebot-Extended for keeping your pages out of Apple's AI training without leaving Siri and Spotlight.
+
 = 1.0.3 =
 * Bot verification is off until you turn it on, so the plugin makes no outbound requests on activation.
 * The IP list downloads use the plugin's own user agent, without your site's URL.
@@ -136,6 +148,9 @@ Not yet. A paid tier with specific recommendations for your site and a weekly em
 * First version (not published).
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds Google's and Apple's AI fetchers: Google-Agent, Google-GeminiNotebook and Applebot.
 
 = 1.0.3 =
 Bot verification now waits for you to turn it on. If you used it before, click Turn on bot verification on the report.
