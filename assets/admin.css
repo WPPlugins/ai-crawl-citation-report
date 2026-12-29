@@ -25,6 +25,7 @@
 	--aiccr-allow-tint: #e7f5ec;
 	--aiccr-block: #b91c1c;
 	--aiccr-block-tint: #fdeded;
+	--aiccr-warn: #b45309;
 
 	--aiccr-radius: 16px;
 	--aiccr-radius-pill: 999px;
@@ -137,6 +138,7 @@
 }
 
 .aiccr .widefat.aiccr-bots {
+	scroll-margin-top: 48px; /* The first-run link jumps here; clear the fixed admin bar. */
 	margin-top: 12px;
 	border-color: var(--aiccr-line);
 	border-radius: var(--aiccr-radius);
@@ -386,6 +388,103 @@
 .aiccr-upsell-soon {
 	color: var(--aiccr-accent-text);
 	font-weight: 600;
+}
+
+/* First run: what happens next, in place of three zero tiles. */
+.aiccr-first {
+	max-width: 820px;
+	margin-bottom: 28px;
+	padding: 20px 24px;
+	background: #fff;
+	border: 1px solid var(--aiccr-line);
+	border-radius: var(--aiccr-radius);
+	color: var(--aiccr-ink-2);
+}
+
+.aiccr-first h2 {
+	margin: 0 0 8px;
+	color: var(--aiccr-ink);
+	font-size: 16px;
+}
+
+.aiccr-first p {
+	margin: 8px 0 0;
+}
+
+.aiccr-first-checks {
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.aiccr-first-checks li {
+	margin: 8px 0 0;
+	padding: 10px 14px;
+	background: var(--aiccr-surface);
+	border-radius: 8px;
+}
+
+/* First run: "Check it works now". */
+.aiccr-self-test {
+	margin: 16px 0 0;
+	padding: 14px 0 0;
+	border-top: 1px solid var(--aiccr-line);
+}
+
+.aiccr-first .aiccr-self-test-title {
+	margin: 0;
+	color: var(--aiccr-ink);
+	font-size: 14px;
+}
+
+/* On its own, once the report has numbers: no divider above. */
+.aiccr-first--test .aiccr-self-test {
+	margin: 0;
+	padding: 0;
+	border-top: 0;
+}
+
+.aiccr-first--test .aiccr-self-test-title {
+	font-size: 16px;
+}
+
+.aiccr-test-result {
+	padding: 10px 14px;
+	border-left: 4px solid;
+	border-radius: 0 8px 8px 0;
+	background: var(--aiccr-surface);
+}
+
+.aiccr-test-result.is-ok {
+	border-left-color: var(--aiccr-allow);
+}
+
+.aiccr-test-result.is-warn {
+	border-left-color: var(--aiccr-warn);
+}
+
+/* The review prompt: one quiet line under the numbers. */
+.aiccr-review {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: -12px 0 28px;
+	padding: 12px 16px;
+	background: var(--aiccr-accent-tint);
+	border-radius: var(--aiccr-radius);
+}
+
+.aiccr-review p {
+	margin: 0;
+	color: var(--aiccr-ink);
+}
+
+.aiccr-review form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {

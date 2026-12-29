@@ -13,6 +13,8 @@ require_once __DIR__ . '/includes/class-aiccr-settings.php';
 require_once __DIR__ . '/includes/class-aiccr-ip-ranges.php';
 require_once __DIR__ . '/includes/class-aiccr-cron.php';
 require_once __DIR__ . '/includes/class-aiccr-install-source.php';
+require_once __DIR__ . '/includes/class-aiccr-onboarding.php';
+require_once __DIR__ . '/includes/class-aiccr-self-test.php';
 
 /**
  * Remove one site's table, options, jobs and cached DNS lookups.
@@ -26,6 +28,9 @@ function aiccr_uninstall_site() {
 	delete_option( AICCR_Settings::OPTION );
 	delete_option( AICCR_Ip_Ranges::OPTION );
 	delete_option( AICCR_Install_Source::OPTION );
+	delete_option( AICCR_Onboarding::OPTION );
+	delete_transient( AICCR_Onboarding::NOTICE_TRANSIENT );
+	delete_option( AICCR_Self_Test::OPTION );
 	AICCR_Cron::unschedule();
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- clearing our cached DNS lookups.
@@ -47,3 +52,6 @@ if ( is_multisite() ) {
 } else {
 	aiccr_uninstall_site();
 }
+
+// Review prompt answers are user meta, shared by every site on a network.
+delete_metadata( 'user', 0, AICCR_Onboarding::REVIEW_META, '', true );

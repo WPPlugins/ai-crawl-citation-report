@@ -4,7 +4,7 @@ Tags: ai crawler, ai bots, gptbot, claudebot, ai traffic
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,7 +79,7 @@ You can see which AI crawlers visit, which pages they read most, and the visits 
 
 = Does it send my data anywhere? =
 
-No. The log lives in one table in your own database and is never sent off your site. It makes no outbound requests unless you turn on bot verification; then it downloads the bots' published IP lists once a day, as described under External services, and those send nothing about your site or visitors.
+No. The log lives in one table in your own database and is never sent off your site. It makes no outbound requests unless you turn on bot verification; then it downloads the bots' published IP lists once a day, as described under External services, and those send nothing about your site or visitors. The Test it now button on the report loads your own home page from your server, so that request only goes to your own site.
 
 = How do I block AI bots like GPTBot and ClaudeBot? =
 
@@ -95,7 +95,7 @@ A real file replaces the one WordPress generates, so the rules won't appear. The
 
 = My site uses a page cache or CDN. =
 
-Requests served from a full-page cache never reach WordPress, so they aren't logged. Counts will be lower than your server logs. If your site sits behind a proxy or CDN, the plugin sees the proxy's IP; add the real visitor IP with the `aiccr_client_ip` filter so verification works.
+Requests served from a full-page cache never reach WordPress, so they aren't logged. Counts will be lower than your server logs. To check, press Test it now on the empty report: it loads your home page twice from your server and says whether the visit reached the plugin. If a cache answered, set your cache plugin or host to skip caching for the AI bots' user agents. If your site sits behind a proxy or CDN, the plugin sees the proxy's IP; add the real visitor IP with the `aiccr_client_ip` filter so verification works.
 
 = Why are some bots always "claimed"? =
 
@@ -120,6 +120,11 @@ Not yet. A paid tier with specific recommendations for your site and a weekly em
 3. Top pages by crawl requests next to top pages by referred visits, and the settings for the RSL license and data retention.
 
 == Changelog ==
+
+= 1.1.1 =
+* A new install says where the report is and what happens next, instead of three zeros.
+* Test it now: on an empty report, the plugin loads your own home page twice from your server, the way a bot would, and tells you whether the visit reached it or a page cache answered first. Nothing is sent anywhere else.
+* Asks once for a review after a few days of real numbers. Don't ask again is one click.
 
 = 1.1.0 =
 * Logs Google-Agent and Google-GeminiNotebook (and its older name, Google-NotebookLM), verified against Google's published lists for its own user-triggered fetchers. Google says they generally ignore robots.txt, so the report offers no rule for them.
@@ -148,6 +153,9 @@ Not yet. A paid tier with specific recommendations for your site and a weekly em
 * First version (not published).
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+A clearer first run, and a test that shows whether a page cache hides AI bots from the report.
 
 = 1.1.0 =
 Adds Google's and Apple's AI fetchers: Google-Agent, Google-GeminiNotebook and Applebot.

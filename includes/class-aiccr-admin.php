@@ -64,6 +64,23 @@ class AICCR_Admin {
 			return;
 		}
 		wp_enqueue_style( 'aiccr-admin', plugins_url( 'assets/admin.css', AICCR_FILE ), array(), AICCR_VERSION );
+
+		// "Test it now" takes a few seconds: show it's working and stop a second press, then bring the result into focus.
+		wp_register_script( 'aiccr-admin', false, array(), AICCR_VERSION, true );
+		wp_enqueue_script( 'aiccr-admin' );
+		wp_add_inline_script( 'aiccr-admin', self::self_test_script() );
+	}
+
+	/**
+	 * The self-test's busy state and focus, as inline JS (the form works without it).
+	 *
+	 * @return string
+	 */
+	public static function self_test_script() {
+		return sprintf(
+			'(function(){var b=document.getElementById("aiccr-self-test");if(!b){return;}var f=b.querySelector("form");if(f){f.addEventListener("submit",function(){var s=f.querySelector("[type=submit]");if(s){s.disabled=true;s.value=%1$s;}f.setAttribute("aria-busy","true");});}if(location.hash==="#aiccr-self-test"){var r=b.querySelector(".aiccr-test-result");if(r){r.setAttribute("tabindex","-1");window.addEventListener("load",function(){r.focus();});}}})();',
+			wp_json_encode( __( 'Testing...', 'ai-crawl-citation-report' ) )
+		);
 	}
 
 	/**
@@ -161,6 +178,13 @@ class AICCR_Admin {
 		$settings = AICCR_Settings::get();
 		$ranges   = AICCR_Ip_Ranges::cached();
 		$notice   = isset( $_GET['aiccr_saved'] ) ? sanitize_key( $_GET['aiccr_saved'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$first    = AICCR_Store::has_hits() ? null : AICCR_Onboarding::first_run();
+		$review   = null === $first && AICCR_Onboarding::wants_review( $report, get_current_user_id() );
+
+		// Once something is logged, the test stays on screen only while a page cache is suspected (WP_CACHE, not
+		// tested yet) or the last test found one.
+		$self_test = AICCR_Self_Test::last();
+		$show_test = null === $self_test ? defined( 'WP_CACHE' ) && WP_CACHE : 'cached' === $self_test['result'];
 
 		include AICCR_DIR . 'includes/views/report.php';
 	}
@@ -249,7 +273,12 @@ class AICCR_Admin {
 		if ( $row['post_id'] > 0 ) {
 			$title = get_the_title( $row['post_id'] );
 			if ( '' !== $title ) {
-				return '<a href="' . esc_url( self::path_url( $row['path'] ) ) . '">' . esc_html( $title ) . '</a> <code>' . esc_html( $row['path'] ) . '</code>';
+				$url = self::path_url( $row['path'] );
+				// A post logged at the home path was reached by /?p=ID: link the post itself.
+				if ( home_url( '/' ) === $url ) {
+					$url = (string) get_permalink( $row['post_id'] );
+				}
+				return '<a href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a> <code>' . esc_html( $row['path'] ) . '</code>';
 			}
 		}
 		if ( self::path_url( $row['path'] ) === home_url( '/' ) ) {

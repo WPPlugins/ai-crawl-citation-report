@@ -86,7 +86,19 @@ class AICCR_Engines {
 		 *
 		 * @param array $engines Engines keyed by slug.
 		 */
-		return apply_filters( 'aiccr_engines', $engines );
+		$engines = (array) apply_filters( 'aiccr_engines', $engines );
+
+		// Defaults after the filter: an engine added with only hosts (or only utm values) must not break matching.
+		foreach ( $engines as $key => $engine ) {
+			$engine          = (array) $engine;
+			$engines[ $key ] = array(
+				'name'  => isset( $engine['name'] ) ? (string) $engine['name'] : (string) $key,
+				'hosts' => isset( $engine['hosts'] ) ? array_map( 'strtolower', (array) $engine['hosts'] ) : array(),
+				'utm'   => isset( $engine['utm'] ) ? array_map( 'strtolower', (array) $engine['utm'] ) : array(),
+			);
+		}
+
+		return $engines;
 	}
 
 	/**

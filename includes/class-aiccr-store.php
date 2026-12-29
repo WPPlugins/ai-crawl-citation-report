@@ -187,6 +187,17 @@ class AICCR_Store {
 	}
 
 	/**
+	 * Whether anything has been logged at all (within retention), for the first-run screen.
+	 *
+	 * @return bool
+	 */
+	public static function has_hits() {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
+		return null !== $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i LIMIT 1', self::table() ) );
+	}
+
+	/**
 	 * Referral visits per engine since a time.
 	 *
 	 * @param string $since UTC datetime.
@@ -214,9 +225,10 @@ class AICCR_Store {
 	 */
 	public static function top_paths( $kind, $since, $limit = 10 ) {
 		global $wpdb;
-		// Leaves out claimed crawls; referrals are never "claimed", so it doesn't touch them.
+		// Leaves out claimed crawls; referrals are never "claimed", so it doesn't touch them. Grouped by post too: a
+		// post reached by /?p=ID (a shortlink, or plain permalinks) logs path "/", and must not take the home page's row.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
-		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT path, MAX(post_id) AS post_id, COUNT(*) AS hits FROM %i WHERE kind = %s AND created_at >= %s AND ( kind <> %s OR verified <> %d ) GROUP BY path ORDER BY hits DESC, path ASC LIMIT %d', self::table(), $kind, $since, 'crawl', AICCR_Verifier::CLAIMED, (int) $limit ), ARRAY_A );
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT path, post_id, COUNT(*) AS hits FROM %i WHERE kind = %s AND created_at >= %s AND ( kind <> %s OR verified <> %d ) GROUP BY path, post_id ORDER BY hits DESC, path ASC, post_id ASC LIMIT %d', self::table(), $kind, $since, 'crawl', AICCR_Verifier::CLAIMED, (int) $limit ), ARRAY_A );
 
 		return array_map(
 			function ( $row ) {

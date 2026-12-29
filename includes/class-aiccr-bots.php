@@ -284,25 +284,30 @@ class AICCR_Bots {
 			),
 		);
 
-		foreach ( $bots as $key => $bot ) {
-			$bots[ $key ] = array_merge(
-				array(
-					'name'           => $key,
-					'verify'         => array(),
-					'robots_only'    => false,
-					'ignores_robots' => false,
-					'aliases'        => array(),
-				),
-				$bot
-			);
-		}
-
 		/**
 		 * Filters the list of AI bots the plugin detects.
 		 *
 		 * @param array $bots Bots keyed by user-agent token.
 		 */
-		return apply_filters( 'aiccr_bots', $bots );
+		$bots = (array) apply_filters( 'aiccr_bots', $bots );
+
+		// Defaults after the filter, so a bot added there needs only its operator and purpose.
+		foreach ( $bots as $key => $bot ) {
+			$bots[ $key ] = array_merge(
+				array(
+					'name'           => (string) $key,
+					'operator'       => '',
+					'purpose'        => 'training',
+					'verify'         => array(),
+					'robots_only'    => false,
+					'ignores_robots' => false,
+					'aliases'        => array(),
+				),
+				(array) $bot
+			);
+		}
+
+		return $bots;
 	}
 
 	/**
